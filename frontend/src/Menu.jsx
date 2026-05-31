@@ -2,13 +2,13 @@ import { useState } from "react";
 import JoinRoomModal from "./JoinRoomModal.jsx";
 import SetUsernameModal from "./UsernameModal.jsx";
 
-export default function Menu({ setScreen, setRoomCode, setUsername }) {
+export default function Menu({ setScreen, setRoomCode, setLocalUsername }) {
   const [showJoinRoomPopup, setJoinRoomPopup] = useState(false);
   const [showUsernamePopup, setShowUsernamePopup] = useState(false);
 
   const handleSetUsername = async (username) => {
     setShowUsernamePopup(false);
-    setUsername(username);
+    setLocalUsername(username);
     await handleCreateRoom();
   };
 
@@ -31,7 +31,7 @@ export default function Menu({ setScreen, setRoomCode, setUsername }) {
     try {
       const response = await fetch(`http://localhost:8000/rooms/${inputCode}`);
       if (response.ok) {
-        setUsername(username);
+        setLocalUsername(username);
         setRoomCode(inputCode);
         setScreen("waiting");
       }

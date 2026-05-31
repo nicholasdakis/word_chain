@@ -8,15 +8,15 @@ export default function App() {
   const [screen, setScreen] = useState("menu");
   const [roomCode, setRoomCode] = useState(null);
   const [playerId, setPlayerId] = useState(null);
-  const [playerName, setPlayerName] = useState(null); // from backend
-  const [username, setUsername] = useState(""); // locally set
+  const [backendUsername, setBackendUsername] = useState(null);
+  const [localUsername, setLocalUsername] = useState("");
   const ws = useRef(null);
   const onMessageHandler = useRef(null);
 
   useEffect(() => {
     if (screen === "waiting" && roomCode) {
       ws.current = new WebSocket(
-        `ws://localhost:8000/ws/${roomCode}?username=${username}`,
+        `ws://localhost:8000/ws/${roomCode}?username=${localUsername}`,
       );
       ws.current.onmessage = (event) => {
         if (onMessageHandler.current)
@@ -37,7 +37,7 @@ export default function App() {
         <Menu
           setScreen={setScreen}
           setRoomCode={setRoomCode}
-          setUsername={setUsername}
+          setLocalUsername={setLocalUsername}
         />
       )}
       {screen === "waiting" && (
@@ -46,8 +46,8 @@ export default function App() {
           roomCode={roomCode}
           onMessageHandler={onMessageHandler}
           setPlayerId={setPlayerId}
-          setPlayerName={setPlayerName}
-          playerName={playerName}
+          setBackendUsername={setBackendUsername}
+          displayName={backendUsername || localUsername}
           playerId={playerId}
         />
       )}
@@ -58,7 +58,7 @@ export default function App() {
           ws={ws}
           onMessageHandler={onMessageHandler}
           playerId={playerId}
-          playerName={username}
+          displayName={backendUsername || localUsername}
         />
       )}
     </div>
