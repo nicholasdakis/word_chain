@@ -5,24 +5,41 @@ export default function JoinRoomModal({ onClose, handleJoinRoom }) {
   const [username, setUsername] = useState("");
 
   return (
-    <div className="modal-overlay">
-      <div className="modal-box">
-        <h3>Enter a username:</h3>
+    // darkened backdrop covers the whole screen
+    <div className="wc-modal-backdrop">
+      <div className="wc-modal">
+        <div className="wc-modal-head">
+          <h2>Join a room</h2>
+        </div>
+
+        <label className="wc-label">Pick a username (optional)</label>
         <input
+          className="wc-field"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
           placeholder="Enter a username..."
         />
-        <h3>Enter room code:</h3>
+
+        <label className="wc-label" style={{ marginTop: "12px" }}>
+          Room code
+        </label>
         <input
+          className="wc-field wc-field-center wc-field-big" // wc-field-big: large spaced font for 6-char code
           value={code}
           onChange={(e) => setCode(e.target.value)}
-          placeholder="Enter a code..."
+          placeholder="XXXXXX"
+          maxLength={6}
         />
-        <div className="modal-buttons">
-          <button onClick={onClose}>Close</button>
-          <button onClick={() => handleJoinRoom(code, username)}>
-            Confirm
+
+        <div className="wc-modal-actions">
+          <button className="wc-btn wc-btn-ghost wc-btn-md" onClick={onClose}>
+            Cancel
+          </button>
+          <button
+            className="wc-btn wc-btn-primary wc-btn-md"
+            onClick={() => handleJoinRoom(code, username)}
+          >
+            Join
           </button>
         </div>
       </div>

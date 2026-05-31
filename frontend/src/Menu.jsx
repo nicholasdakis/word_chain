@@ -1,6 +1,6 @@
 import { useState } from "react";
 import JoinRoomModal from "./JoinRoomModal.jsx";
-import SetUsernameModal from "./UsernameModal.jsx";
+import SetUsernameModal from "./CreateRoomModal.jsx";
 import { useGameContext } from "./GameContext.jsx";
 
 export default function Menu() {
@@ -41,39 +41,41 @@ export default function Menu() {
   };
 
   return (
-    <div>
-      <h1 className="title-text">WordChain</h1>
-      <p className="tagline">
-        Each word must start with the last letter of the previous one. Work
-        together!
-      </p>
-      <div className="screen">
-        <div className="buttons">
-          {showUsernamePopup && (
-            <SetUsernameModal
-              onClose={() => setShowUsernamePopup(false)}
-              handleSetUsername={handleSetUsername}
-            />
-          )}
-          <button
-            disabled={showUsernamePopup}
-            onClick={() => setShowUsernamePopup(true)}
-          >
-            Create Room
-          </button>
-          {showJoinRoomPopup && (
-            <JoinRoomModal
-              onClose={() => setJoinRoomPopup(false)}
-              handleJoinRoom={handleJoinRoom}
-            />
-          )}
-          <button
-            disabled={showJoinRoomPopup}
-            onClick={() => setJoinRoomPopup(true)}
-          >
-            Join Room
-          </button>
-        </div>
+    <div className="wc-screen wc-home">
+      {showUsernamePopup && (
+        <SetUsernameModal
+          onClose={() => setShowUsernamePopup(false)}
+          handleSetUsername={handleSetUsername}
+        />
+      )}
+      {showJoinRoomPopup && (
+        <JoinRoomModal
+          onClose={() => setJoinRoomPopup(false)}
+          handleJoinRoom={handleJoinRoom}
+        />
+      )}
+      <div className="wc-home-top">
+        <h1 className="wc-title">WordChain</h1>
+        <p className="wc-subtitle">
+          Each word must start with the last letter of the previous one. Work
+          together!
+        </p>
+      </div>
+      <div className="wc-home-actions">
+        <button
+          className="wc-btn wc-btn-primary wc-btn-lg wc-btn-full"
+          disabled={showUsernamePopup}
+          onClick={() => setShowUsernamePopup(true)}
+        >
+          Create Room
+        </button>
+        <button
+          className="wc-btn wc-btn-secondary wc-btn-lg wc-btn-full"
+          disabled={showJoinRoomPopup}
+          onClick={() => setJoinRoomPopup(true)}
+        >
+          Join Room
+        </button>
       </div>
     </div>
   );

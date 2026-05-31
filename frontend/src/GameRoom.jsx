@@ -3,57 +3,85 @@ import { useGameContext } from "./GameContext.jsx";
 
 export default function GameRoom() {
   const [word, setWord] = useState("");
-  const [validityNotifier, setValidityNotifier] = useState("");
+  const [toast, setToast] = useState(null);
+  const [toastKey, setToastKey] = useState(0);
 
-  const {
-    roomCode,
-    setScreen,
-    onMessageHandler,
-    playerId,
-    backendUsername,
-    ws,
-  } = useGameContext();
+  const { setScreen, onMessageHandler, backendUsername, ws } = useGameContext();
 
   useEffect(() => {
     onMessageHandler.current = (msg) => {
+      let message;
+      let ok;
       if (msg.valid) {
-        setValidityNotifier(msg.word);
+        message = `✓ ${msg.word}`;
+        ok = true;
       } else {
-        if (msg.reason === "invalid_word")
-          setValidityNotifier("This word is not recognized.");
-        if (msg.reason === "already_used")
-          setValidityNotifier("This word has already been used.");
-        if (msg.reason === "wrong_starting_letter")
-          setValidityNotifier(
-            "This word does not start with the last word's last letter.",
-          );
+        if (msg.reason === "invalid_word") message = "Not a valid word.";
+        else if (msg.reason === "already_used") message = "Word already used.";
+        else if (msg.reason === "wrong_starting_letter")
+          message = "Wrong starting letter.";
+        ok = false;
       }
+      setToast({ message, ok });
+      setToastKey((k) => k + 1); // forces the animation to re-render
     };
     return () => {
       onMessageHandler.current = null;
     };
   }, [onMessageHandler]);
 
+  const submitWord = () => {
+    if (!word.trim()) return;
+    setWord("");
+    ws.current.send(
+      JSON.stringify({ type: "submitted_word", submitted_word: word }),
+    );
+  };
+
   return (
-    <div className="screen">
-      <h1 className="title-text">Game Room</h1>
-      <h2>Room code: {roomCode}</h2>
-      {backendUsername != null && <h2>You are {backendUsername}</h2>}
-      {validityNotifier !== "" && <h2>{validityNotifier}</h2>}
-      <div>
-        <input value={word} onChange={(e) => setWord(e.target.value)} />
-        <button
-          onClick={() => {
-            setWord("");
-            ws.current.send(
-              JSON.stringify({ type: "submitted_word", submitted_word: word }),
-            );
-          }}
-        >
-          Confirm
+    <div className="wc-screen wc-game">
+      {/* top bar */}
+      <div className="wc-game-bar">
+        <h1 className="wc-title wc-title-sm">WordChain</h1>
+        <button className="wc-leave" onClick={() => setScreen("menu")}>
+          ←
         </button>
       </div>
-      <button onClick={() => setScreen("menu")}>Back</button>
+
+      {backendUsername && (
+        <p className="wc-subtitle">
+          Playing as <b>{backendUsername}</b>
+        </p>
+      )}
+
+      {/* toast feedback */}
+      <div className="wc-toast-slot">
+        {toast && (
+          <span
+            key={toastKey}
+            className={`wc-toast ${toast.ok ? "wc-toast-ok" : "wc-toast-bad"}`}
+          >
+            {toast.message}
+          </span>
+        )}
+      </div>
+
+      {/* word input */}
+      <div className="wc-input-row">
+        <input
+          className="wc-field"
+          value={word}
+          onChange={(e) => setWord(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && submitWord()}
+          placeholder="Type a word…"
+        />
+        <button
+          className="wc-btn wc-btn-primary wc-btn-md"
+          onClick={submitWord}
+        >
+          Send
+        </button>
+      </div>
     </div>
   );
 }
