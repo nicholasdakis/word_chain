@@ -1,8 +1,10 @@
 import { useState } from "react";
 import JoinRoomModal from "./JoinRoomModal.jsx";
 import SetUsernameModal from "./UsernameModal.jsx";
+import { useGameContext } from "./GameContext.jsx";
 
-export default function Menu({ setScreen, setRoomCode, setLocalUsername }) {
+export default function Menu() {
+  const { setScreen, setRoomCode, setLocalUsername } = useGameContext();
   const [showJoinRoomPopup, setJoinRoomPopup] = useState(false);
   const [showUsernamePopup, setShowUsernamePopup] = useState(false);
 

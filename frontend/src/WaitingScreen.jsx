@@ -1,15 +1,18 @@
 import { useState, useEffect } from "react";
+import { useGameContext } from "./GameContext.jsx";
 
-export default function WaitingRoom({
-  roomCode,
-  setScreen,
-  onMessageHandler,
-  setPlayerId,
-  setBackendUsername,
-  displayName,
-  playerId,
-}) {
-  const [playerCount, setPlayerCount] = useState(0);
+export default function WaitingRoom() {
+  const {
+    roomCode,
+    setScreen,
+    onMessageHandler,
+    setPlayerId,
+    setBackendUsername,
+    backendUsername,
+    playerCount,
+    setPlayerCount,
+  } = useGameContext();
+
   const [countdown, setCountdown] = useState(null);
 
   useEffect(() => {
@@ -48,7 +51,7 @@ export default function WaitingRoom({
           Copy Code
         </button>
       </div>
-      {playerId != null && <h2>You are {displayName}</h2>}
+      {backendUsername != null && <h2>You are {backendUsername}</h2>}
       <h2>Player count: {playerCount}</h2>
       {countdown != null && <h2>Game starting in: {countdown} seconds</h2>}
       <button onClick={() => setScreen("menu")}>Back</button>

@@ -1,15 +1,18 @@
 import { useState, useEffect } from "react";
+import { useGameContext } from "./GameContext.jsx";
 
-export default function GameRoom({
-  roomCode,
-  setScreen,
-  ws,
-  onMessageHandler,
-  playerId,
-  displayName,
-}) {
+export default function GameRoom() {
   const [word, setWord] = useState("");
   const [validityNotifier, setValidityNotifier] = useState("");
+
+  const {
+    roomCode,
+    setScreen,
+    onMessageHandler,
+    playerId,
+    backendUsername,
+    ws,
+  } = useGameContext();
 
   useEffect(() => {
     onMessageHandler.current = (msg) => {
@@ -35,7 +38,7 @@ export default function GameRoom({
     <div className="screen">
       <h1 className="title-text">Game Room</h1>
       <h2>Room code: {roomCode}</h2>
-      {playerId != null && <h2>You are {displayName}</h2>}
+      {backendUsername != null && <h2>You are {backendUsername}</h2>}
       {validityNotifier !== "" && <h2>{validityNotifier}</h2>}
       <div>
         <input value={word} onChange={(e) => setWord(e.target.value)} />
