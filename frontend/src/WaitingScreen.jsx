@@ -42,7 +42,12 @@ export default function WaitingRoom({
   return (
     <div className="screen">
       <h1 className="title-text">Waiting Room</h1>
-      <h2>Room code: {roomCode}</h2>
+      <div>
+        <h2>Room code: {roomCode}</h2>
+        <button onClick={() => navigator.clipboard.writeText(roomCode)}>
+          Copy Code
+        </button>
+      </div>
       {playerId != null && <h2>You are {displayName}</h2>}
       <h2>Player count: {playerCount}</h2>
       {countdown != null && <h2>Game starting in: {countdown} seconds</h2>}
