@@ -3,7 +3,7 @@ import string
 from fastapi import FastAPI, WebSocket, Query, HTTPException, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 import json
-from service import validate_word
+from service import validate_word, validate_turn
 
 app = FastAPI()
 
@@ -33,6 +33,7 @@ async def websocket_endpoint(websocket: WebSocket, room_id: str, username: str =
         await player["ws"].send_text(json.dumps({"type": "player_joined", "usernames_list": usernames_list, "username": username, "count": len(rooms[room_id]["players"])}))
 
     if len(rooms[room_id]["players"]) == 2:
+       rooms[room_id]["turn"] = rooms[room_id]["players"][0]["id"] # Player 1 starts
        for player in rooms[room_id]["players"]:
             await player["ws"].send_text(json.dumps({"type": "game_start"}))
 
@@ -40,12 +41,24 @@ async def websocket_endpoint(websocket: WebSocket, room_id: str, username: str =
         while True:
             data = await websocket.receive_text()
             msg = json.loads(data)
+
             if msg["type"] == "submitted_word":
-                response = validate_word(msg["submitted_word"], rooms[room_id]["latest_word"], rooms[room_id]["used_words"])
-                if not response["valid"]:
-                    for player in rooms[room_id]["players"]:
-                        await player["ws"].send_text(json.dumps(response))
+                turn_response = validate_turn(msg["submitted_by"], rooms[room_id]["turn"])
+                if not turn_response["valid"]:
+                        # inform only the user who tried to submit when it was not their turn
+                        await websocket.send_text(json.dumps(turn_response))
+                        continue
+                    
+                word_response = validate_word(msg["submitted_word"], rooms[room_id]["latest_word"], rooms[room_id]["used_words"])
+                if not word_response["valid"]:
+                    # inform only the user who tried to submit an invalid word
+                    await websocket.send_text(json.dumps(word_response))
+
                 else:
+                    # update the turn now that the correct player submitted a valid word
+                    current_index = next(i for i, p in enumerate(rooms[room_id]["players"]) if p["id"] == rooms[room_id]["turn"])
+                    rooms[room_id]["turn"] = rooms[room_id]["players"][(current_index + 1) % len(rooms[room_id]["players"])]["id"]
+
                     rooms[room_id]["latest_word"] = msg["submitted_word"]
                     rooms[room_id]["used_words"].add(msg["submitted_word"])
                     for player in rooms[room_id]["players"]:
@@ -58,7 +71,7 @@ def create_room():
     while True:
         room_id = "".join(random.choices(string.ascii_letters + string.digits, k=6))
         if room_id not in rooms:
-            rooms[room_id] = {"players": [], "used_words": set(), "latest_word": None}
+            rooms[room_id] = {"players": [], "used_words": set(), "latest_word": None, "turn": None}
             break
     return room_id
 

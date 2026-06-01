@@ -6,7 +6,8 @@ export default function GameRoom() {
   const [toast, setToast] = useState(null);
   const [toastKey, setToastKey] = useState(0);
 
-  const { setScreen, onMessageHandler, playerNamesList, ws } = useGameContext();
+  const { setScreen, onMessageHandler, playerNamesList, playerId, ws } =
+    useGameContext();
 
   useEffect(() => {
     onMessageHandler.current = (msg) => {
@@ -20,6 +21,8 @@ export default function GameRoom() {
         else if (msg.reason === "already_used") message = "Word already used.";
         else if (msg.reason === "wrong_starting_letter")
           message = "Wrong starting letter.";
+        else if (msg.reason === "not_your_turn")
+          message = "It is not your turn.";
         ok = false;
       }
       setToast({ message, ok });
@@ -31,10 +34,15 @@ export default function GameRoom() {
   }, [onMessageHandler]);
 
   const submitWord = () => {
-    if (!word.trim()) return;
+    if (!word.trim() || !ws.current || ws.current.readyState !== WebSocket.OPEN)
+      return;
     setWord("");
     ws.current.send(
-      JSON.stringify({ type: "submitted_word", submitted_word: word }),
+      JSON.stringify({
+        type: "submitted_word",
+        submitted_word: word,
+        submitted_by: playerId,
+      }),
     );
   };
 

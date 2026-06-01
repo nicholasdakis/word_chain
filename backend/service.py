@@ -12,3 +12,8 @@ def validate_word(word: str, last_word: Optional[str], used_words: set) -> dict:
         return {"valid": False, "reason": "wrong_starting_letter"}
     else:
         return {"valid": True}
+
+def validate_turn(submitted_by: str, turn: str) -> dict:
+    if submitted_by != turn:
+        return {"valid": False, "reason": "not_your_turn"}
+    return {"valid": True}
