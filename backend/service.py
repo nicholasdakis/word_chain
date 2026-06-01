@@ -1,4 +1,5 @@
 from typing import Optional
+import time
 
 with open("words_alpha.txt") as f:
     WORDS = set(word.strip().lower() for word in f)
@@ -17,3 +18,8 @@ def validate_turn(submitted_by: str, turn: str) -> dict:
     if submitted_by != turn:
         return {"valid": False, "reason": "not_your_turn"}
     return {"valid": True}
+
+def countdown_data(duration: int) -> dict:
+    sync_delay_s = 0.1
+    start_time = time.time() + sync_delay_s
+    return {"type": "countdown_data", "start_time": start_time, "duration": duration}

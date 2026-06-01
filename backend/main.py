@@ -3,7 +3,7 @@ import string
 from fastapi import FastAPI, WebSocket, Query, HTTPException, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 import json
-from service import validate_word, validate_turn
+from service import validate_word, validate_turn, countdown_data
 
 app = FastAPI()
 
@@ -55,6 +55,11 @@ async def websocket_endpoint(websocket: WebSocket, room_id: str, username: str =
                     await websocket.send_text(json.dumps(word_response))
 
                 else:
+                    # send the countdown info to each user
+                    countdown = countdown_data(10)
+                    for player in rooms[room_id]["players"]:
+                        await player["ws"].send_text(json.dumps(countdown))
+
                     # update the turn now that the correct player submitted a valid word
                     current_index = next(i for i, p in enumerate(rooms[room_id]["players"]) if p["id"] == rooms[room_id]["turn"])
                     rooms[room_id]["turn"] = rooms[room_id]["players"][(current_index + 1) % len(rooms[room_id]["players"])]["id"]
