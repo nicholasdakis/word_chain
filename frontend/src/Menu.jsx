@@ -55,6 +55,11 @@ export default function Menu() {
         />
       )}
       <div className="wc-home-top">
+        <img
+          src="wordchain_logo.svg"
+          alt="WordChain logo"
+          style={{ width: "120px" }}
+        />
         <h1 className="wc-title">WordChain</h1>
         <p className="wc-subtitle">
           Each word must start with the last letter of the previous one. Work
