@@ -9,8 +9,8 @@ export default function WaitingRoom() {
     setPlayerId,
     setBackendUsername,
     backendUsername,
-    playerCount,
-    setPlayerCount,
+    playerNamesList,
+    setPlayerNamesList,
   } = useGameContext();
 
   const [countdown, setCountdown] = useState(null);
@@ -18,7 +18,7 @@ export default function WaitingRoom() {
   useEffect(() => {
     onMessageHandler.current = (msg) => {
       if (msg.type === "game_start") setCountdown(3);
-      if (msg.type === "player_joined") setPlayerCount(msg.count);
+      if (msg.type === "player_joined") setPlayerNamesList(msg.usernames_list);
       if (msg.type === "user_info") {
         setPlayerId(msg.id);
         setBackendUsername(msg.username);
@@ -65,50 +65,42 @@ export default function WaitingRoom() {
 
       {/* player slots */}
       <div className="wc-players">
-        <div className="wc-player-row">
-          <div
-            className="wc-avatar wc-tone-coral"
-            style={{ width: 40, height: 40, fontSize: 18 }}
-          >
-            {backendUsername?.[0]?.toUpperCase() ?? "?"}
+        {playerNamesList.map((name, i) => (
+          <div className="wc-player-row" key={i}>
+            <div
+              className={`wc-avatar ${name === backendUsername ? "wc-tone-coral" : "wc-tone-sea"}`}
+              style={{ width: 40, height: 40, fontSize: 18 }}
+            >
+              {name[0].toUpperCase()}
+            </div>
+            <div className="wc-player-meta">
+              <b>
+                {name} {name === backendUsername ? "(You)" : ""}
+              </b>
+              <span>{i === 0 ? "Host" : "Joined"}</span>
+            </div>
+            <span
+              className={`wc-pill-ready ${name === backendUsername ? "" : "wc-pill-sea"}`}
+            >
+              Ready
+            </span>
           </div>
-          <div className="wc-player-meta">
-            <b>{backendUsername ?? "You"}</b>
-            <span>Host</span>
+        ))}
+        {playerNamesList.length < 2 && (
+          <div className="wc-player-row">
+            <div className="wc-avatar-ghost" />
+            <div className="wc-player-meta wc-player-empty">
+              <b>
+                Waiting for player
+                <span className="wc-dots" style={{ marginLeft: 6 }}>
+                  <i />
+                  <i />
+                  <i />
+                </span>
+              </b>
+            </div>
           </div>
-          <span className="wc-pill-ready">Ready</span>
-        </div>
-        <div className="wc-player-row">
-          {playerCount >= 2 ? (
-            <>
-              <div
-                className="wc-avatar wc-tone-sea"
-                style={{ width: 40, height: 40, fontSize: 18 }}
-              >
-                ?
-              </div>
-              <div className="wc-player-meta">
-                <b>Opponent</b>
-                <span>Joined</span>
-              </div>
-              <span className="wc-pill-ready wc-pill-sea">Ready</span>
-            </>
-          ) : (
-            <>
-              <div className="wc-avatar-ghost" />
-              <div className="wc-player-meta wc-player-empty">
-                <b>
-                  Waiting for player
-                  <span className="wc-dots" style={{ marginLeft: 6 }}>
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                </b>
-              </div>
-            </>
-          )}
-        </div>
+        )}
       </div>
 
       {countdown != null && (

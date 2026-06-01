@@ -27,9 +27,10 @@ async def websocket_endpoint(websocket: WebSocket, room_id: str, username: str =
     username = username if username else f"Player {join_count}"
     new_player = {"ws": websocket, "id": f"player_{join_count}", "username": username}
     rooms[room_id]["players"].append(new_player)
+    usernames_list = [p["username"] for p in rooms[room_id]["players"]]
     await websocket.send_text(json.dumps({"type": "user_info", "id": new_player["id"], "username": new_player["username"]}))
     for player in rooms[room_id]["players"]:
-        await player["ws"].send_text(json.dumps({"type": "player_joined", "count": len(rooms[room_id]["players"])}))
+        await player["ws"].send_text(json.dumps({"type": "player_joined", "usernames_list": usernames_list, "username": username, "count": len(rooms[room_id]["players"])}))
 
     if len(rooms[room_id]["players"]) == 2:
        for player in rooms[room_id]["players"]:

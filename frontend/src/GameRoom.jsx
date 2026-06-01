@@ -6,7 +6,7 @@ export default function GameRoom() {
   const [toast, setToast] = useState(null);
   const [toastKey, setToastKey] = useState(0);
 
-  const { setScreen, onMessageHandler, backendUsername, ws } = useGameContext();
+  const { setScreen, onMessageHandler, playerNamesList, ws } = useGameContext();
 
   useEffect(() => {
     onMessageHandler.current = (msg) => {
@@ -48,9 +48,9 @@ export default function GameRoom() {
         </button>
       </div>
 
-      {backendUsername && (
+      {playerNamesList.length > 0 && (
         <p className="wc-subtitle">
-          Playing as <b>{backendUsername}</b>
+          Players: <b>{playerNamesList.join(", ")}</b>
         </p>
       )}
 

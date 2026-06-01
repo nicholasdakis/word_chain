@@ -12,7 +12,7 @@ export function GameProvider({ children }) {
   const [playerId, setPlayerId] = useState(null);
   const [backendUsername, setBackendUsername] = useState(null);
   const [localUsername, setLocalUsername] = useState("");
-  const [playerCount, setPlayerCount] = useState(0);
+  const [playerNamesList, setPlayerNamesList] = useState([]);
 
   useEffect(() => {
     if (screen === "waiting" && roomCode) {
@@ -47,8 +47,8 @@ export function GameProvider({ children }) {
         setBackendUsername,
         localUsername,
         setLocalUsername,
-        playerCount,
-        setPlayerCount,
+        playerNamesList,
+        setPlayerNamesList,
       }}
     >
       {children}
