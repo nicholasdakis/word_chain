@@ -4,7 +4,7 @@ import SetUsernameModal from "./CreateRoomModal.jsx";
 import { useGameContext } from "./GameContext.jsx";
 
 export default function Menu() {
-  const { setScreen, setRoomCode, setLocalUsername } = useGameContext();
+  const { setScreen, setRoomCode, setLocalUsername, setPlayerNamesList } = useGameContext();
   const [showJoinRoomPopup, setJoinRoomPopup] = useState(false);
   const [showUsernamePopup, setShowUsernamePopup] = useState(false);
 
@@ -22,6 +22,7 @@ export default function Menu() {
       if (response.ok) {
         const code = await response.json();
         setRoomCode(code);
+        setPlayerNamesList([]);
         setScreen("waiting");
       }
     } catch (e) {
@@ -35,6 +36,7 @@ export default function Menu() {
       if (response.ok) {
         setLocalUsername(username);
         setRoomCode(inputCode);
+        setPlayerNamesList([]);
         setScreen("waiting");
       }
     } catch (e) {}
