@@ -49,7 +49,9 @@ async def websocket_endpoint(websocket: WebSocket, room_id: str, username: str =
                 except asyncio.TimeoutError:
                     for player in rooms[room_id]["players"]:
                         await player["ws"].send_text(json.dumps({"type": "game_over", "reason": "timeout"}))
-                    break
+                    # Set end_time to None to stay in the while loop in case the user wants to play again
+                    rooms[room_id]["end_time"] = None
+                    continue
             else:
                 data = await websocket.receive_text()
 
@@ -89,6 +91,7 @@ async def websocket_endpoint(websocket: WebSocket, room_id: str, username: str =
                     rooms[room_id]["used_words"].add(msg["submitted_word"])
                     for player in rooms[room_id]["players"]:
                         await player["ws"].send_text(json.dumps({"valid": True, "word": msg["submitted_word"]}))
+
     except WebSocketDisconnect:
         rooms[room_id]["players"].remove(new_player)
     
@@ -106,3 +109,11 @@ def get_room(room_id: str):
     if room_id not in rooms:
         raise HTTPException(status_code=404, detail="Room not found")
     return {"exists": True}
+
+@app.post("/rooms/{room_id}/reset")
+def reset_room(room_id: str):
+    if room_id not in rooms:
+        raise HTTPException(status_code=404, detail="Room not found")
+    if rooms[room_id]["turn"] is None:  # already reset by Player 1, so do nothing
+        return
+    rooms[room_id] = {"players": [], "used_words": set(), "latest_word": None, "turn": None, "end_time": None}
