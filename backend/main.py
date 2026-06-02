@@ -4,6 +4,8 @@ from fastapi import FastAPI, WebSocket, Query, HTTPException, WebSocketDisconnec
 from fastapi.middleware.cors import CORSMiddleware
 import json
 from service import validate_word, validate_turn, countdown_data
+import asyncio
+import time
 
 app = FastAPI()
 
@@ -39,8 +41,26 @@ async def websocket_endpoint(websocket: WebSocket, room_id: str, username: str =
 
     try:
         while True:
-            data = await websocket.receive_text()
+            end_time = rooms[room_id].get("end_time")
+            if end_time is not None:
+                remaining = end_time - time.time()
+                try:
+                    data = await asyncio.wait_for(websocket.receive_text(), timeout=remaining)
+                except asyncio.TimeoutError:
+                    for player in rooms[room_id]["players"]:
+                        await player["ws"].send_text(json.dumps({"type": "game_over", "reason": "timeout"}))
+                    break
+            else:
+                data = await websocket.receive_text()
+
             msg = json.loads(data)
+
+            if msg["type"] == "game_ready":
+                countdown = countdown_data(30)
+                rooms[room_id]["end_time"] = countdown["end_time"]
+                for player in rooms[room_id]["players"]:
+                    await player["ws"].send_text(json.dumps(countdown))
+                continue
 
             if msg["type"] == "submitted_word":
                 turn_response = validate_turn(msg["submitted_by"], rooms[room_id]["turn"])
@@ -57,6 +77,7 @@ async def websocket_endpoint(websocket: WebSocket, room_id: str, username: str =
                 else:
                     # send the countdown info to each user
                     countdown = countdown_data(10)
+                    rooms[room_id]["end_time"] = countdown["end_time"]
                     for player in rooms[room_id]["players"]:
                         await player["ws"].send_text(json.dumps(countdown))
 
@@ -76,7 +97,7 @@ def create_room():
     while True:
         room_id = "".join(random.choices(string.ascii_letters + string.digits, k=6))
         if room_id not in rooms:
-            rooms[room_id] = {"players": [], "used_words": set(), "latest_word": None, "turn": None}
+            rooms[room_id] = {"players": [], "used_words": set(), "latest_word": None, "turn": None, "end_time": None}
             break
     return room_id
 

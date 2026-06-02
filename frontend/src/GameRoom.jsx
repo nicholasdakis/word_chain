@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useGameContext } from "./GameContext.jsx";
 import { useCountdown } from "./useCountdown.js";
+import GameOverModal from "./GameOverModal.jsx";
 
 export default function GameRoom() {
   const [word, setWord] = useState("");
@@ -9,6 +10,7 @@ export default function GameRoom() {
   const [countdownStart, setCountdownStart] = useState(null);
   const [countdownDuration, setCountdownDuration] = useState(null);
   const timeLeft = useCountdown(countdownStart, countdownDuration);
+  const [gameOver, setGameOver] = useState(false);
 
   const { setScreen, onMessageHandler, playerNamesList, playerId, ws } =
     useGameContext();
@@ -38,6 +40,10 @@ export default function GameRoom() {
 
   useEffect(() => {
     onMessageHandler.current = (msg) => {
+      if (msg.type === "game_over") {
+        setGameOver(true);
+        return;
+      }
       if (msg.type === "countdown_data") return handleCountdown(msg);
       handleWordResponse(msg);
     };
@@ -45,6 +51,13 @@ export default function GameRoom() {
       onMessageHandler.current = null;
     };
   }, [onMessageHandler]);
+
+  useEffect(() => {
+    // lets the backend know to start the initial timer
+    if (ws.current?.readyState === WebSocket.OPEN) {
+      ws.current.send(JSON.stringify({ type: "game_ready" }));
+    }
+  }, []);
 
   const submitWord = () => {
     if (!word.trim() || !ws.current || ws.current.readyState !== WebSocket.OPEN)
@@ -61,6 +74,12 @@ export default function GameRoom() {
 
   return (
     <div className="wc-screen wc-game">
+      {gameOver && (
+        <GameOverModal
+          onMenu={() => setScreen("menu")}
+          onPlayAgain={() => setScreen("waiting")}
+        />
+      )}
       {/* top bar */}
       <div className="wc-game-bar">
         <h1 className="wc-title wc-title-sm">WordChain</h1>

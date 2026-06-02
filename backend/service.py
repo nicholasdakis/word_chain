@@ -22,4 +22,4 @@ def validate_turn(submitted_by: str, turn: str) -> dict:
 def countdown_data(duration: int) -> dict:
     sync_delay_s = 0.1
     start_time = time.time() + sync_delay_s
-    return {"type": "countdown_data", "start_time": start_time, "duration": duration}
+    return {"type": "countdown_data", "start_time": start_time, "end_time": start_time + duration, "duration": duration}
