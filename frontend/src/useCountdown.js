@@ -17,7 +17,7 @@ export function useCountdown(startTime, duration) {
       const endTime = startTime + duration;
 
       const remaining = endTime - now;
-      setTimeLeft(Math.max(0, Math.ceil(remaining)));
+      setTimeLeft(Math.max(0, Math.round(remaining)));
     };
 
     // run immediately so UI updates instantly
