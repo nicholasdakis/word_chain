@@ -1,12 +1,17 @@
 import { useGameContext } from "./GameContext.jsx";
 
 export default function GameOverModal({ onMenu }) {
-  const { roomCode, setScreen, setPlayerNamesList } = useGameContext();
-
+  const { roomCode, setScreen, setPlayerNamesList, playerId } =
+    useGameContext();
+  
   const handlePlayAgain = async () => {
-    await fetch(`http://localhost:8000/rooms/${roomCode}/reset`, {
-      method: "POST",
-    });
+    setScreen("waiting");
+    await fetch(
+      `http://localhost:8000/rooms/${roomCode}/reset?id=${playerId}`,
+      {
+        method: "POST",
+      },
+    );
     setPlayerNamesList([]);
     setScreen("waiting");
   };
