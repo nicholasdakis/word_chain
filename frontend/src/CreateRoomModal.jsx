@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-export default function SetUsernameModal({ onClose, handleSetUsername }) {
+export default function CreateRoomModal({ onClose, onCreateRoom }) {
   const [username, setUsername] = useState("");
 
   return (
@@ -22,7 +22,7 @@ export default function SetUsernameModal({ onClose, handleSetUsername }) {
           </button>
           <button
             className="wc-btn wc-btn-primary wc-btn-md"
-            onClick={() => handleSetUsername(username)}
+            onClick={() => onCreateRoom(username)}
           >
             Create
           </button>

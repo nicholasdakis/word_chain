@@ -1,20 +1,17 @@
 import { useState } from "react";
 import JoinRoomModal from "./JoinRoomModal.jsx";
-import SetUsernameModal from "./CreateRoomModal.jsx";
+import CreateRoomModal from "./CreateRoomModal.jsx";
 import { useGameContext } from "./GameContext.jsx";
 
 export default function Menu() {
   const { setScreen, setRoomCode, setLocalUsername, setPlayerNamesList } = useGameContext();
-  const [showJoinRoomPopup, setJoinRoomPopup] = useState(false);
-  const [showUsernamePopup, setShowUsernamePopup] = useState(false);
+  const [showJoinRoomPopup, setShowJoinRoomPopup] = useState(false);
+  const [showCreateRoomPopup, setShowCreateRoomPopup] = useState(false);
 
-  const handleSetUsername = async (username) => {
-    setShowUsernamePopup(false);
+  const handleCreateRoom = async (username) => {
+    setShowCreateRoomPopup(false);
     setLocalUsername(username);
-    await handleCreateRoom();
-  };
 
-  const handleCreateRoom = async () => {
     try {
       const response = await fetch("http://localhost:8000/rooms", {
         method: "POST",
@@ -26,7 +23,7 @@ export default function Menu() {
         setScreen("waiting");
       }
     } catch (e) {
-      console.log(e);
+      console.error(e);
     }
   };
 
@@ -39,20 +36,22 @@ export default function Menu() {
         setPlayerNamesList([]);
         setScreen("waiting");
       }
-    } catch (e) {}
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   return (
     <div className="wc-screen wc-home">
-      {showUsernamePopup && (
-        <SetUsernameModal
-          onClose={() => setShowUsernamePopup(false)}
-          handleSetUsername={handleSetUsername}
+      {showCreateRoomPopup && (
+        <CreateRoomModal
+          onClose={() => setShowCreateRoomPopup(false)}
+          onCreateRoom={handleCreateRoom}
         />
       )}
       {showJoinRoomPopup && (
         <JoinRoomModal
-          onClose={() => setJoinRoomPopup(false)}
+          onClose={() => setShowJoinRoomPopup(false)}
           handleJoinRoom={handleJoinRoom}
         />
       )}
@@ -71,15 +70,15 @@ export default function Menu() {
       <div className="wc-home-actions">
         <button
           className="wc-btn wc-btn-primary wc-btn-lg wc-btn-full"
-          disabled={showUsernamePopup}
-          onClick={() => setShowUsernamePopup(true)}
+          disabled={showCreateRoomPopup}
+          onClick={() => setShowCreateRoomPopup(true)}
         >
           Create Room
         </button>
         <button
           className="wc-btn wc-btn-secondary wc-btn-lg wc-btn-full"
           disabled={showJoinRoomPopup}
-          onClick={() => setJoinRoomPopup(true)}
+          onClick={() => setShowJoinRoomPopup(true)}
         >
           Join Room
         </button>
