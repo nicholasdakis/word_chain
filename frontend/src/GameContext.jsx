@@ -14,23 +14,24 @@ export function GameProvider({ children }) {
   const [localUsername, setLocalUsername] = useState("");
   const [playerNamesList, setPlayerNamesList] = useState([]);
 
-  useEffect(() => {
-    if (screen === "waiting" && roomCode) {
-      ws.current = new WebSocket(
-        `ws://localhost:8000/ws/${roomCode}?username=${localUsername}`,
-      );
-      ws.current.onmessage = (event) => {
-        if (onMessageHandler.current)
-          onMessageHandler.current(JSON.parse(event.data));
-      };
+useEffect(() => {
+  if (!roomCode) return;
+
+  ws.current = new WebSocket(
+    `ws://localhost:8000/ws/${roomCode}?username=${localUsername}`,
+  );
+  ws.current.onmessage = (event) => {
+    if (onMessageHandler.current)
+      onMessageHandler.current(JSON.parse(event.data));
+  };
+
+  return () => {
+    if (ws.current) {
+      ws.current.close();
+      ws.current = null;
     }
-    return () => {
-      if (screen === "menu" && ws.current) {
-        ws.current.close();
-        ws.current = null;
-      }
-    };
-  }, [screen, roomCode]);
+  };
+}, [roomCode, localUsername]);
 
   return (
     <GameContext.Provider
