@@ -1,7 +1,7 @@
 import { useGameContext } from "./GameContext.jsx";
 
 export default function GameOverModal({ onMenu }) {
-  const { roomCode, setScreen, setPlayerNamesList, playerId } =
+  const { roomCode, setScreen, playerId } =
     useGameContext();
   
   const handlePlayAgain = async () => {
@@ -12,7 +12,6 @@ export default function GameOverModal({ onMenu }) {
         method: "POST",
       },
     );
-    setPlayerNamesList([]);
     setScreen("waiting");
   };
 

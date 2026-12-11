@@ -12,7 +12,7 @@ export default function GameRoom() {
   const timeLeft = useCountdown(countdownStart, countdownDuration);
   const [gameOver, setGameOver] = useState(false);
 
-  const { setScreen, onMessageHandler, playerNamesList, playerId, ws } =
+  const { setScreen, onMessageHandler, playerNamesList, playerId, setPlayerNamesList, ws } =
     useGameContext();
 
   const handleCountdown = (msg) => {
@@ -44,6 +44,7 @@ export default function GameRoom() {
         setGameOver(true);
         return;
       }
+      if (msg.type === "player_list") return setPlayerNamesList(msg.usernames);
       if (msg.type === "countdown_data") return handleCountdown(msg);
       handleWordResponse(msg);
     };
@@ -56,6 +57,7 @@ export default function GameRoom() {
     // lets the backend know to start the initial timer
     if (ws.current?.readyState === WebSocket.OPEN) {
       ws.current.send(JSON.stringify({ type: "game_ready" }));
+      ws.current.send(JSON.stringify({ type: "request_players" }));
     }
   }, []);
 

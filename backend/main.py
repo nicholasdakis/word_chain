@@ -58,10 +58,16 @@ async def websocket_endpoint(websocket: WebSocket, room_id: str, username: str =
             msg = json.loads(data)
 
             if msg["type"] == "game_ready":
-                countdown = countdown_data(30)
+                countdown = countdown_data(5)
                 rooms[room_id]["end_time"] = countdown["end_time"]
                 for player in rooms[room_id]["players"]:
                     await player["ws"].send_text(json.dumps(countdown))
+                continue
+
+            if msg["type"] == "request_players":
+                print(f"[BACKEND] request_players from {new_player['username']} (id={new_player['id']}), players={[p['username'] for p in rooms[room_id]['players']]}")
+                usernames = [p["username"] for p in rooms[room_id]["players"]]
+                await websocket.send_text(json.dumps({"type": "player_list", "usernames": usernames}))
                 continue
 
             if msg["type"] == "submitted_word":

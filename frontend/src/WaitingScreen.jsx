@@ -11,6 +11,7 @@ export default function WaitingRoom() {
     backendUsername,
     playerNamesList,
     setPlayerNamesList,
+    ws,
   } = useGameContext();
 
   const [countdown, setCountdown] = useState(null);
@@ -19,11 +20,20 @@ export default function WaitingRoom() {
     onMessageHandler.current = (msg) => {
       if (msg.type === "game_start") setCountdown(3);
       if (msg.type === "player_joined") setPlayerNamesList(msg.usernames_list);
+      if (msg.type === "player_list") {
+        console.log("[WAITING] got player_list on", backendUsername, ":", msg.usernames);
+        setPlayerNamesList(msg.usernames);
+      }
       if (msg.type === "user_info") {
         setPlayerId(msg.id);
         setBackendUsername(msg.username);
       }
     };
+
+    if (ws.current?.readyState === WebSocket.OPEN) {
+      ws.current.send(JSON.stringify({ type: "request_players" }));
+    }
+
     return () => {
       onMessageHandler.current = null;
     };
