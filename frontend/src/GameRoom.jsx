@@ -11,7 +11,7 @@ export default function GameRoom() {
   const timeLeft = useCountdown(countdownStart, countdownDuration);
   const [gameOver, setGameOver] = useState(false);
 
-  const { onMessageHandler, playerNamesList, playerId, setPlayerNamesList, ws, showToast, leaveRoom } =
+  const { onMessageHandler, playerNamesList, playerId, ws, showToast, leaveRoom } =
     useGameContext();
 
   const handleCountdown = (msg) => {
@@ -33,9 +33,12 @@ export default function GameRoom() {
         setGameOver(true);
         return;
       }
-      if (msg.type === "player_list") return setPlayerNamesList(msg.usernames);
+      if (msg.type === "player_left") {
+        showToast("Your opponent left the game.", false);
+        return;
+      }
       if (msg.type === "countdown_data") return handleCountdown(msg);
-      handleWordResponse(msg);
+      if ("valid" in msg) handleWordResponse(msg);
     };
     return () => {
       onMessageHandler.current = null;

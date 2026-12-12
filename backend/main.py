@@ -100,7 +100,13 @@ async def websocket_endpoint(websocket: WebSocket, room_id: str, username: str =
 
     except WebSocketDisconnect:
         rooms[room_id]["players"].remove(new_player)
-    
+        remaining = [p["username"] for p in rooms[room_id]["players"]]
+        for player in rooms[room_id]["players"]:
+            try:
+                await player["ws"].send_text(json.dumps({"type": "player_left", "usernames_list": remaining}))
+            except Exception:
+                pass
+        
 @app.post("/rooms")
 def create_room():
     while True:

@@ -32,14 +32,17 @@ export function GameProvider({ children }) {
 
 useEffect(() => {
   if (!roomCode) return;
-  console.log("[WS] connecting. roomCode =", roomCode, "localUsername =", localUsername);
   
   ws.current = new WebSocket(
     `ws://localhost:8000/ws/${roomCode}?username=${localUsername}`,
   );
+
   ws.current.onmessage = (event) => {
-    if (onMessageHandler.current)
-      onMessageHandler.current(JSON.parse(event.data));
+    const msg = JSON.parse(event.data);
+    if (msg.type === "player_joined") setPlayerNamesList(msg.usernames_list);
+    if (msg.type === "player_list") setPlayerNamesList(msg.usernames);
+    if (msg.type === "player_left") setPlayerNamesList(msg.usernames_list);
+    if (onMessageHandler.current) onMessageHandler.current(msg);
   };
 
   return () => {
