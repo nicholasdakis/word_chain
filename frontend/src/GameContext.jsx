@@ -73,6 +73,7 @@ useEffect(() => {
         toast,
         toastKey,
         showToast,
+        setToast,
         leaveRoom
       }}
     >
