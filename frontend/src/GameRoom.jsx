@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useGameContext } from "./GameContext.jsx";
 import { useCountdown } from "./useCountdown.js";
 import GameOverModal from "./GameOverModal.jsx";
+import { reasonToText } from "./reasons.js";
 
 export default function GameRoom() {
   const [word, setWord] = useState("");
@@ -21,20 +22,11 @@ export default function GameRoom() {
   };
 
   const handleWordResponse = (msg) => {
-    let message;
-    let ok;
     if (msg.valid) {
-      message = `✓ ${msg.word}`;
-      ok = true;
+      setToast({ message: `✓ ${msg.word}`, ok: true });
     } else {
-      if (msg.reason === "invalid_word") message = "Not a valid word.";
-      else if (msg.reason === "already_used") message = "Word already used.";
-      else if (msg.reason === "wrong_starting_letter")
-        message = "Wrong starting letter.";
-      else if (msg.reason === "not_your_turn") message = "It is not your turn.";
-      ok = false;
+      setToast({ message: reasonToText(msg.reason), ok: false });
     }
-    setToast({ message, ok });
     setToastKey((k) => k + 1);
   };
 
