@@ -13,6 +13,12 @@ export function GameProvider({ children }) {
   const [backendUsername, setBackendUsername] = useState(null);
   const [localUsername, setLocalUsername] = useState("");
   const [playerNamesList, setPlayerNamesList] = useState([]);
+  const [toast, setToast] = useState(null);
+  const [toastKey, setToastKey] = useState(0);
+  const showToast = (message, ok) => {
+    setToast({ message, ok });
+    setToastKey((k) => k + 1);
+  };
 
 useEffect(() => {
   if (!roomCode) return;
@@ -50,6 +56,9 @@ useEffect(() => {
         setLocalUsername,
         playerNamesList,
         setPlayerNamesList,
+        toast,
+        toastKey,
+        showToast
       }}
     >
       {children}

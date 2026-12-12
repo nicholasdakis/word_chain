@@ -1,18 +1,22 @@
 import { useGameContext } from "./GameContext.jsx";
+import { reasonToText } from "./reasons.js";
 
 export default function GameOverModal({ onMenu }) {
-  const { roomCode, setScreen, playerId } =
+  const { roomCode, setScreen, playerId, reasonToText } =
     useGameContext();
   
   const handlePlayAgain = async () => {
     setScreen("waiting");
-    await fetch(
+
+    const res = await fetch(
       `http://localhost:8000/rooms/${roomCode}/reset?id=${playerId}`,
-      {
-        method: "POST",
-      },
+      { method: "POST" },
     );
-    setScreen("waiting");
+    const data = await res.json();
+
+    if (data.status === "cannot_restart") {
+      showToast(reasonToText(data.reason), false);
+    }
   };
 
   return (

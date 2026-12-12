@@ -5,6 +5,7 @@ import "./variables.css";
 import "./layout.css";
 import "./components.css";
 import { useGameContext } from "./GameContext.jsx";
+import Toast from "./Toast.jsx";
 
 export default function App() {
   const { screen } = useGameContext();
@@ -30,6 +31,7 @@ export default function App() {
         </svg>
       </div>
       {/* scrollable content stage */}
+      <Toast />
       <div className="wc-stage">
         {screen === "menu" && <Menu />}
         {screen === "waiting" && <WaitingRoom />}

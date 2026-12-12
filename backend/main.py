@@ -119,11 +119,18 @@ def get_room(room_id: str):
 @app.post("/rooms/{room_id}/reset")
 async def reset_room(room_id: str, id: str):
     if room_id not in rooms:
-        raise HTTPException(status_code=404, detail="Room not found")
+        return {"status": "cannot_restart", "reason": "room_not_found"}
+
+    if len(rooms[room_id]["players"]) < 2:
+        return {"status": "cannot_restart", "reason": "not_enough_players"}
 
     rooms[room_id]["ready_to_restart"].add(id)
-    if len(rooms[room_id]["ready_to_restart"]) == len(rooms[room_id]["players"]): # all players pressed ready
-        players_snapshot = rooms[room_id]["players"]
-        rooms[room_id] = {"players": players_snapshot, "used_words": set(), "latest_word": None, "turn": players_snapshot[0]["id"], "end_time": None, "ready_to_restart": set()}
-        for player in rooms[room_id]["players"]:
-            await player["ws"].send_text(json.dumps({"type": "game_start"}))
+
+    if len(rooms[room_id]["ready_to_restart"]) < len(rooms[room_id]["players"]):
+        return {"status": "waiting"}
+
+    players_snapshot = rooms[room_id]["players"]
+    rooms[room_id] = {"players": players_snapshot, "used_words": set(), "latest_word": None, "turn": players_snapshot[0]["id"], "end_time": None, "ready_to_restart": set()}
+    for player in rooms[room_id]["players"]:
+        await player["ws"].send_text(json.dumps({"type": "game_start"}))
+    return {"status": "started"}

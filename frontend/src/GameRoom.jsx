@@ -6,14 +6,12 @@ import { reasonToText } from "./reasons.js";
 
 export default function GameRoom() {
   const [word, setWord] = useState("");
-  const [toast, setToast] = useState(null);
-  const [toastKey, setToastKey] = useState(0);
   const [countdownStart, setCountdownStart] = useState(null);
   const [countdownDuration, setCountdownDuration] = useState(null);
   const timeLeft = useCountdown(countdownStart, countdownDuration);
   const [gameOver, setGameOver] = useState(false);
 
-  const { setScreen, onMessageHandler, playerNamesList, playerId, setPlayerNamesList, ws } =
+  const { setScreen, onMessageHandler, playerNamesList, playerId, setPlayerNamesList, ws, showToast } =
     useGameContext();
 
   const handleCountdown = (msg) => {
@@ -23,11 +21,10 @@ export default function GameRoom() {
 
   const handleWordResponse = (msg) => {
     if (msg.valid) {
-      setToast({ message: `✓ ${msg.word}`, ok: true });
+      showToast(`✓ ${msg.word}`, true);
     } else {
-      setToast({ message: reasonToText(msg.reason), ok: false });
+      showToast(reasonToText(msg.reason), false);
     }
-    setToastKey((k) => k + 1);
   };
 
   useEffect(() => {
@@ -87,18 +84,6 @@ export default function GameRoom() {
           Players: <b>{playerNamesList.join(", ")}</b>
         </p>
       )}
-
-      {/* toast feedback */}
-      <div className="wc-toast-slot">
-        {toast && (
-          <span
-            key={toastKey}
-            className={`wc-toast ${toast.ok ? "wc-toast-ok" : "wc-toast-bad"}`}
-          >
-            {toast.message}
-          </span>
-        )}
-      </div>
 
       <div>{timeLeft > 0 && <p>{timeLeft}s</p>}</div>
 
