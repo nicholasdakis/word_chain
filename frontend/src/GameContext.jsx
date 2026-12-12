@@ -15,14 +15,25 @@ export function GameProvider({ children }) {
   const [playerNamesList, setPlayerNamesList] = useState([]);
   const [toast, setToast] = useState(null);
   const [toastKey, setToastKey] = useState(0);
+
   const showToast = (message, ok) => {
     setToast({ message, ok });
     setToastKey((k) => k + 1);
   };
 
+  const leaveRoom = () => {
+  if (ws.current) {
+    ws.current.close();
+    ws.current = null;
+  }
+  setRoomCode(null);
+  setScreen("menu");
+  };
+
 useEffect(() => {
   if (!roomCode) return;
-
+  console.log("[WS] connecting. roomCode =", roomCode, "localUsername =", localUsername);
+  
   ws.current = new WebSocket(
     `ws://localhost:8000/ws/${roomCode}?username=${localUsername}`,
   );
@@ -58,7 +69,8 @@ useEffect(() => {
         setPlayerNamesList,
         toast,
         toastKey,
-        showToast
+        showToast,
+        leaveRoom
       }}
     >
       {children}

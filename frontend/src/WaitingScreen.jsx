@@ -12,6 +12,8 @@ export default function WaitingRoom() {
     playerNamesList,
     setPlayerNamesList,
     ws,
+    setRoomCode,
+    leaveRoom,
   } = useGameContext();
 
   const [countdown, setCountdown] = useState(null);
@@ -122,7 +124,7 @@ export default function WaitingRoom() {
       <div className="wc-waiting-actions">
         <button
           className="wc-btn wc-btn-ghost wc-btn-md"
-          onClick={() => setScreen("menu")}
+          onClick={leaveRoom}
         >
           Leave
         </button>

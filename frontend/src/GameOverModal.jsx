@@ -2,7 +2,7 @@ import { useGameContext } from "./GameContext.jsx";
 import { reasonToText } from "./reasons.js";
 
 export default function GameOverModal({ onMenu }) {
-  const { roomCode, setScreen, playerId, reasonToText } =
+  const { roomCode, setScreen, playerId, showToast } =
     useGameContext();
   
   const handlePlayAgain = async () => {

@@ -11,7 +11,7 @@ export default function GameRoom() {
   const timeLeft = useCountdown(countdownStart, countdownDuration);
   const [gameOver, setGameOver] = useState(false);
 
-  const { setScreen, onMessageHandler, playerNamesList, playerId, setPlayerNamesList, ws, showToast } =
+  const { onMessageHandler, playerNamesList, playerId, setPlayerNamesList, ws, showToast, leaveRoom } =
     useGameContext();
 
   const handleCountdown = (msg) => {
@@ -67,14 +67,13 @@ export default function GameRoom() {
     <div className="wc-screen wc-game">
       {gameOver && (
         <GameOverModal
-          onMenu={() => setScreen("menu")}
-          onPlayAgain={() => setScreen("waiting")}
+          onMenu={leaveRoom}
         />
       )}
       {/* top bar */}
       <div className="wc-game-bar">
         <h1 className="wc-title wc-title-sm">WordChain</h1>
-        <button className="wc-leave" onClick={() => setScreen("menu")}>
+        <button className="wc-leave" onClick={leaveRoom}>
           ←
         </button>
       </div>
